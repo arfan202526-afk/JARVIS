@@ -1,11 +1,36 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>JARVIS AI</title>
+  <style>
+    body {
+      background: #07111f;
+      color: #66eaff;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 30px 15px;
+    }
+    button {
+      background: #66eaff;
+      color: #07111f;
+      border: 0;
+      border-radius: 12px;
+      padding: 15px 30px;
+      font-size: 18px;
+    }
+  </style>
 </head>
 <body>
   <h1>JARVIS AI</h1>
-  <p>Sistem JARVIS aktif.</p>
+  <p id="status">Sistem siap.</p>
+  <button onclick="aktifkan()">Aktifkan JARVIS</button>
+  <script>
+    function aktifkan() {
+      document.getElementById("status").textContent =
+        "JARVIS aktif. Ada yang bisa saya bantu?";
+    }
+  </script>
 </body>
 </html>
