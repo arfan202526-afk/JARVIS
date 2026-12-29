@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -11,7 +12,7 @@ body {
   color: #66eaff;
   font-family: Arial;
   text-align: center;
-  padding: 25px;
+  padding: 25px 15px;
 }
 
 .hologram {
@@ -25,7 +26,7 @@ body {
   position: relative;
 }
 
-.hologram::before {
+.hologram:before {
   content: "";
   position: absolute;
   inset: 20px;
@@ -38,22 +39,21 @@ body {
   to { transform: rotate(360deg); }
 }
 
-button, input {
-  padding: 15px;
-  margin: 8px;
-  border-radius: 12px;
-  font-size: 18px;
-  border: none;
-}
-
 button {
   background: #66eaff;
   color: #07111f;
+  border: 0;
+  border-radius: 12px;
+  padding: 15px;
+  margin: 8px;
   width: 85%;
+  font-size: 17px;
 }
 
 input {
-  width: 75%;
+  padding: 12px;
+  border-radius: 10px;
+  width: 80%;
 }
 </style>
 </head>
@@ -61,35 +61,46 @@ input {
 <body>
 
 <h1>JARVIS AI</h1>
-<p>WELCOME TO JARVIS</p>
+<p id="status">WELCOME TO JARVIS</p>
 
 <div class="hologram"></div>
 
 <div id="login">
-  <button onclick="admin()">LOGIN ADMIN</button>
-  <button onclick="masuk('Guest')">LOGIN GUEST</button>
+<button onclick="admin()">LOGIN ADMIN</button>
+<button onclick="masuk('Guest')">LOGIN GUEST</button>
 </div>
 
 <div id="formAdmin" hidden>
-  <input type="password" id="password"
-  placeholder="Masukkan kata sandi">
-  <button onclick="cek()">MASUK</button>
+<input type="password" id="password"
+placeholder="Kata sandi admin">
+<button onclick="cek()">MASUK</button>
 </div>
 
 <div id="utama" hidden>
-  <h2>SYSTEM ONLINE</h2>
-  <p id="status"></p>
-  <button onclick="location.reload()">KELUAR</button>
+<h2>SYSTEM ONLINE</h2>
+
+<p id="jawaban">Halo, saya JARVIS.</p>
+
+<button onclick="dengarkan()">🎤 PANGGIL JARVIS</button>
+
+<button onclick="bicara('Halo, saya JARVIS. Ada yang bisa saya bantu?')">
+🔊 TES SUARA
+</button>
+
+<button onclick="location.href='langganan.html'">
+MASA LANGGANAN
+</button>
+
 </div>
 
 <script>
 function admin() {
-  document.getElementById("login").hidden = true;
-  document.getElementById("formAdmin").hidden = false;
+  login.hidden = true;
+  formAdmin.hidden = false;
 }
 
 function cek() {
-  if (document.getElementById("password").value === "Arfan688") {
+  if (password.value === "Arfan688") {
     masuk("Admin");
   } else {
     alert("Kata sandi salah!");
@@ -97,11 +108,85 @@ function cek() {
 }
 
 function masuk(mode) {
-  document.getElementById("login").hidden = true;
-  document.getElementById("formAdmin").hidden = true;
-  document.getElementById("utama").hidden = false;
-  document.getElementById("status").textContent =
-    "Selamat datang, " + mode;
+  login.hidden = true;
+  formAdmin.hidden = true;
+  utama.hidden = false;
+  bicara("Selamat datang " + mode);
+}
+
+function bicara(teks) {
+  jawaban.textContent = teks;
+
+  if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+
+    let suara = new SpeechSynthesisUtterance(teks);
+    suara.lang = "id-ID";
+    suara.rate = 1;
+
+    speechSynthesis.speak(suara);
+  }
+}
+
+function dengarkan() {
+  const Pengenal =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!Pengenal) {
+    alert("Browser ini belum mendukung pengenalan suara. Coba Chrome.");
+    return;
+  }
+
+  const pengenal = new Pengenal();
+  pengenal.lang = "id-ID";
+  pengenal.continuous = false;
+  pengenal.interimResults = false;
+
+  status.textContent = "JARVIS SEDANG MENDENGARKAN...";
+
+  pengenal.onresult = function(event) {
+    const perintah =
+      event.results[0][0].transcript.toLowerCase();
+
+    status.textContent = "Perintah: " + perintah;
+
+    if (perintah.includes("masa langganan")) {
+      bicara("Membuka masa langganan.");
+      setTimeout(() => {
+        location.href = "langganan.html";
+      }, 1500);
+    }
+
+    else if (perintah.includes("halo")) {
+      bicara("Halo. Ada yang bisa saya bantu?");
+    }
+
+    else if (perintah.includes("siapa kamu")) {
+      bicara("Saya JARVIS, asisten AI kamu.");
+    }
+
+    else if (perintah.includes("jam berapa")) {
+      bicara("Sekarang pukul " +
+        new Date().toLocaleTimeString("id-ID"));
+    }
+
+    else {
+      bicara("Maaf, saya belum memahami perintah itu.");
+    }
+  };
+
+  pengenal.onerror = function() {
+    status.textContent = "Mikrofon bermasalah atau izin belum diberikan.";
+  };
+
+  pengenal.onend = function() {
+    if (status.textContent.includes("MENDENGARKAN")) {
+      status.textContent = "JARVIS siap.";
+    }
+  };
+
+  pengenal.start();
 }
 </script>
 
