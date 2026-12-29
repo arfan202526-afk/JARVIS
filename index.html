@@ -1,36 +1,109 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JARVIS AI</title>
-  <style>
-    body {
-      background: #07111f;
-      color: #66eaff;
-      font-family: Arial, sans-serif;
-      text-align: center;
-      padding: 30px 15px;
-    }
-    button {
-      background: #66eaff;
-      color: #07111f;
-      border: 0;
-      border-radius: 12px;
-      padding: 15px 30px;
-      font-size: 18px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS AI</title>
+
+<style>
+body {
+  background: #07111f;
+  color: #66eaff;
+  font-family: Arial;
+  text-align: center;
+  padding: 25px;
+}
+
+.hologram {
+  width: 180px;
+  height: 180px;
+  margin: 35px auto;
+  border: 5px dashed #00eaff;
+  border-radius: 50%;
+  box-shadow: 0 0 30px #00eaff;
+  animation: putar 5s linear infinite;
+  position: relative;
+}
+
+.hologram::before {
+  content: "";
+  position: absolute;
+  inset: 20px;
+  border: 4px solid #66eaff;
+  border-radius: 50%;
+  box-shadow: 0 0 20px #00eaff;
+}
+
+@keyframes putar {
+  to { transform: rotate(360deg); }
+}
+
+button, input {
+  padding: 15px;
+  margin: 8px;
+  border-radius: 12px;
+  font-size: 18px;
+  border: none;
+}
+
+button {
+  background: #66eaff;
+  color: #07111f;
+  width: 85%;
+}
+
+input {
+  width: 75%;
+}
+</style>
 </head>
+
 <body>
-  <h1>JARVIS AI</h1>
-  <p id="status">Sistem siap.</p>
-  <button onclick="aktifkan()">Aktifkan JARVIS</button>
-  <script>
-    function aktifkan() {
-      document.getElementById("status").textContent =
-        "JARVIS aktif. Ada yang bisa saya bantu?";
-    }
-  </script>
+
+<h1>JARVIS AI</h1>
+<p>WELCOME TO JARVIS</p>
+
+<div class="hologram"></div>
+
+<div id="login">
+  <button onclick="admin()">LOGIN ADMIN</button>
+  <button onclick="masuk('Guest')">LOGIN GUEST</button>
+</div>
+
+<div id="formAdmin" hidden>
+  <input type="password" id="password"
+  placeholder="Masukkan kata sandi">
+  <button onclick="cek()">MASUK</button>
+</div>
+
+<div id="utama" hidden>
+  <h2>SYSTEM ONLINE</h2>
+  <p id="status"></p>
+  <button onclick="location.reload()">KELUAR</button>
+</div>
+
+<script>
+function admin() {
+  document.getElementById("login").hidden = true;
+  document.getElementById("formAdmin").hidden = false;
+}
+
+function cek() {
+  if (document.getElementById("password").value === "Arfan688") {
+    masuk("Admin");
+  } else {
+    alert("Kata sandi salah!");
+  }
+}
+
+function masuk(mode) {
+  document.getElementById("login").hidden = true;
+  document.getElementById("formAdmin").hidden = true;
+  document.getElementById("utama").hidden = false;
+  document.getElementById("status").textContent =
+    "Selamat datang, " + mode;
+}
+</script>
+
 </body>
 </html>
