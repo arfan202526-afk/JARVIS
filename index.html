@@ -3,190 +3,206 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JARVIS AI</title>
 
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
-  background: #07111f;
-  color: #66eaff;
-  font-family: Arial;
+  margin: 0;
+  background: #050b18;
+  color: #00eaff;
+  font-family: Arial, sans-serif;
   text-align: center;
-  padding: 25px 15px;
 }
 
-.hologram {
-  width: 180px;
-  height: 180px;
+header {
+  padding: 22px;
+  border-bottom: 1px solid #00eaff;
+  font-size: 27px;
+  letter-spacing: 5px;
+}
+
+.status {
+  color: #00ff88;
+  margin: 20px;
+}
+
+.circle {
+  width: 190px;
+  height: 190px;
   margin: 35px auto;
-  border: 5px dashed #00eaff;
+  border: 4px solid #00eaff;
   border-radius: 50%;
-  box-shadow: 0 0 30px #00eaff;
-  animation: putar 5s linear infinite;
-  position: relative;
+  box-shadow: 0 0 25px #00eaff,
+              inset 0 0 25px #00eaff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 55px;
+  animation: pulse 2s infinite;
 }
 
-.hologram:before {
-  content: "";
-  position: absolute;
-  inset: 20px;
-  border: 4px solid #66eaff;
-  border-radius: 50%;
-  box-shadow: 0 0 20px #00eaff;
-}
-
-@keyframes putar {
-  to { transform: rotate(360deg); }
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 55px #00eaff,
+                inset 0 0 40px #00eaff;
+  }
 }
 
 button {
-  background: #66eaff;
-  color: #07111f;
-  border: 0;
-  border-radius: 12px;
-  padding: 15px;
-  margin: 8px;
-  width: 85%;
-  font-size: 17px;
+  background: transparent;
+  color: #00eaff;
+  border: 1px solid #00eaff;
+  padding: 14px 20px;
+  margin: 7px;
+  border-radius: 10px;
+  font-size: 15px;
 }
 
-input {
-  padding: 12px;
+button:active {
+  background: #00eaff;
+  color: #050b18;
+}
+
+#jawaban {
+  padding: 20px;
+  min-height: 60px;
+  color: white;
+}
+
+.panel {
+  margin: 20px;
+  padding: 18px;
+  border: 1px solid #00eaff;
+  border-radius: 12px;
+}
+
+iframe {
+  width: 100%;
+  height: 300px;
+  border: 0;
   border-radius: 10px;
-  width: 80%;
 }
 </style>
 </head>
 
 <body>
 
-<h1>JARVIS AI</h1>
-<p id="status">WELCOME TO JARVIS</p>
+<header>J.A.R.V.I.S</header>
 
-<div class="hologram"></div>
+<div class="status">● SYSTEM ONLINE</div>
 
-<div id="login">
-<button onclick="admin()">LOGIN ADMIN</button>
-<button onclick="masuk('Guest')">LOGIN GUEST</button>
+<div class="circle">J</div>
+
+<h2>JUST A RATHER VERY INTELLIGENT SYSTEM</h2>
+
+<div id="jawaban">JARVIS siap menerima perintah.</div>
+
+<button onclick="mulaiSuara()">🎤 AKTIFKAN VOICE</button>
+<button onclick="bicara('Halo, saya JARVIS. Sistem siap.')">🔊 TES SUARA</button>
+
+<div class="panel">
+<h3>SYSTEM CONTROL</h3>
+<button onclick="bukaPeta()">🌍 BUKA PETA</button>
+<button onclick="masaLangganan()">💳 MASA LANGGANAN</button>
+<button onclick="lihatLayar()">🖥️ LIHAT LAYAR</button>
 </div>
 
-<div id="formAdmin" hidden>
-<input type="password" id="password"
-placeholder="Kata sandi admin">
-<button onclick="cek()">MASUK</button>
+<div id="peta" class="panel" style="display:none">
+<h3>PETA DUNIA</h3>
+<iframe src="https://www.openstreetmap.org/export/embed.html?bbox=90%2C-50%2C150%2C50&layer=mapnik"></iframe>
 </div>
 
-<div id="utama" hidden>
-<h2>SYSTEM ONLINE</h2>
-
-<p id="jawaban">Halo, saya JARVIS.</p>
-
-<button onclick="dengarkan()">🎤 PANGGIL JARVIS</button>
-
-<button onclick="bicara('Halo, saya JARVIS. Ada yang bisa saya bantu?')">
-🔊 TES SUARA
-</button>
-
-<button onclick="location.href='langganan.html'">
-MASA LANGGANAN
-</button>
-
+<div id="langganan" class="panel" style="display:none">
+<h3>MASA LANGGANAN</h3>
+<p>Informasi masa langganan JARVIS</p>
+<p id="waktu">Belum ada data langganan.</p>
 </div>
 
 <script>
-function admin() {
-  login.hidden = true;
-  formAdmin.hidden = false;
-}
-
-function cek() {
-  if (password.value === "Arfan688") {
-    masuk("Admin");
-  } else {
-    alert("Kata sandi salah!");
-  }
-}
-
-function masuk(mode) {
-  login.hidden = true;
-  formAdmin.hidden = true;
-  utama.hidden = false;
-  bicara("Selamat datang " + mode);
-}
-
 function bicara(teks) {
-  jawaban.textContent = teks;
+  document.getElementById("jawaban").innerText = teks;
 
   if ("speechSynthesis" in window) {
     speechSynthesis.cancel();
-
     let suara = new SpeechSynthesisUtterance(teks);
     suara.lang = "id-ID";
-    suara.rate = 1;
-
     speechSynthesis.speak(suara);
   }
 }
 
-function dengarkan() {
-  const Pengenal =
+function bukaPeta() {
+  document.getElementById("peta").style.display = "block";
+  document.getElementById("langganan").style.display = "none";
+  bicara("Membuka peta dunia.");
+}
+
+function masaLangganan() {
+  document.getElementById("langganan").style.display = "block";
+  document.getElementById("peta").style.display = "none";
+  bicara("Membuka masa langganan.");
+}
+
+function mulaiSuara() {
+  const SpeechRecognition =
     window.SpeechRecognition ||
     window.webkitSpeechRecognition;
 
-  if (!Pengenal) {
-    alert("Browser ini belum mendukung pengenalan suara. Coba Chrome.");
+  if (!SpeechRecognition) {
+    bicara("Browser belum mendukung pengenalan suara.");
     return;
   }
 
-  const pengenal = new Pengenal();
+  let pengenal = new SpeechRecognition();
   pengenal.lang = "id-ID";
-  pengenal.continuous = false;
-  pengenal.interimResults = false;
-
-  status.textContent = "JARVIS SEDANG MENDENGARKAN...";
 
   pengenal.onresult = function(event) {
-    const perintah =
-      event.results[0][0].transcript.toLowerCase();
+    let perintah = event.results[0][0].transcript.toLowerCase();
+    document.getElementById("jawaban").innerText =
+      "Kamu: " + perintah;
 
-    status.textContent = "Perintah: " + perintah;
-
-    if (perintah.includes("masa langganan")) {
-      bicara("Membuka masa langganan.");
-      setTimeout(() => {
-        location.href = "langganan.html";
-      }, 1500);
-    }
-
-    else if (perintah.includes("halo")) {
+    if (perintah.includes("buka peta")) {
+      bukaPeta();
+    } else if (perintah.includes("masa langganan")) {
+      masaLangganan();
+    } else if (perintah.includes("halo")) {
       bicara("Halo. Ada yang bisa saya bantu?");
-    }
-
-    else if (perintah.includes("siapa kamu")) {
-      bicara("Saya JARVIS, asisten AI kamu.");
-    }
-
-    else if (perintah.includes("jam berapa")) {
-      bicara("Sekarang pukul " +
-        new Date().toLocaleTimeString("id-ID"));
-    }
-
-    else {
-      bicara("Maaf, saya belum memahami perintah itu.");
+    } else {
+      bicara("Perintah belum dikenali.");
     }
   };
 
   pengenal.onerror = function() {
-    status.textContent = "Mikrofon bermasalah atau izin belum diberikan.";
-  };
-
-  pengenal.onend = function() {
-    if (status.textContent.includes("MENDENGARKAN")) {
-      status.textContent = "JARVIS siap.";
-    }
+    bicara("Mikrofon tidak dapat digunakan.");
   };
 
   pengenal.start();
+}
+
+async function lihatLayar() {
+  if (!navigator.mediaDevices ||
+      !navigator.mediaDevices.getDisplayMedia) {
+    bicara("Fitur berbagi layar belum didukung browser.");
+    return;
+  }
+
+  try {
+    const layar = await navigator.mediaDevices.getDisplayMedia({
+      video: true
+    });
+
+    bicara("Berbagi layar berhasil dimulai.");
+
+    layar.getVideoTracks()[0].onended = function() {
+      bicara("Berbagi layar dihentikan.");
+    };
+  } catch (error) {
+    bicara("Berbagi layar dibatalkan.");
+  }
 }
 </script>
 
